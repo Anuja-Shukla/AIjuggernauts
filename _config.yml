@@ -1,6 +1,6 @@
 title: AIjuggernauts
 description: >-
-  AI products and consulting for institutions and businesses: HealthX, SkillX and AI adoption consulting.
+  AI products and consulting for institutions and businesses: AI Clinic, Chakravyuha AI, and AI consulting and training.
 baseurl: ""
 url: "https://aijuggernauts.com"
 
@@ -11,16 +11,12 @@ permalink: /:categories/:title/
 nav:
   - title: Home
     url: /
-  - title: HealthX
-    url: /healthx/
-  - title: SkillX
-    url: /skillx/
+  - title: AI Clinic
+    url: /ai-clinic/
   - title: Chakravyuha AI
     url: /chakravyuha-ai/
   - title: AI Consulting
     url: /consulting/
-  - title: AI News
-    url: /ai-news/
   - title: Contact Us
     url: /contact/
 

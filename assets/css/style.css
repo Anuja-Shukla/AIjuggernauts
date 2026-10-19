@@ -688,3 +688,32 @@ body {
 .moved { text-align: center; padding: 80px 0; }
 .moved h1 { font-family: "Playfair Display", Georgia, serif; font-size: 2.2rem; margin-bottom: 12px; }
 .moved p { color: var(--muted); margin-bottom: 24px; }
+
+
+/* ---- Contact pop-up & WhatsApp button ---- */
+.wa-float { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; gap: 8px; background: #1FA855; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.92rem; padding: 12px 18px 12px 14px; border-radius: 999px; box-shadow: 0 10px 26px rgba(20,33,61,0.25); transition: transform .15s ease, box-shadow .2s ease; }
+.wa-float:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(20,33,61,0.3); }
+.wa-float:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px) { .wa-float span { display: none; } .wa-float { padding: 13px; } }
+.cm-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(20,33,61,0.55); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.cm-backdrop[hidden] { display: none; }
+.cm-box { position: relative; width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 28px 26px 20px; box-shadow: 0 30px 70px rgba(20,33,61,0.35); animation: cmIn .2s ease; }
+@keyframes cmIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.cm-box h2 { font-family: "Playfair Display", Georgia, serif; margin: 0 0 4px; font-size: 1.6rem; }
+.cm-sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+.cm-close { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border: none; background: none; font-size: 1.7rem; line-height: 1; color: var(--muted); cursor: pointer; border-radius: 50%; }
+.cm-close:hover { background: var(--panel-hover); color: var(--text); }
+.cm-box form { display: flex; flex-direction: column; }
+.cm-box form[hidden], .cm-done[hidden], .cm-err[hidden] { display: none; }
+.cm-box label { font-size: 0.85rem; font-weight: 700; margin: 10px 0 4px; }
+.cm-box label span { font-weight: 400; color: var(--muted); }
+.cm-box input, .cm-box select, .cm-box textarea { font: inherit; font-size: 0.92rem; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2); color: var(--text); width: 100%; }
+.cm-box input:focus, .cm-box select:focus, .cm-box textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,166,35,0.18); }
+.cm-send { margin-top: 16px; background: linear-gradient(120deg, var(--accent) 0%, var(--accent-3) 100%); color: #241505; border: none; padding: 12px 20px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+.cm-send:disabled { opacity: .6; cursor: progress; }
+.cm-err { color: #B23A24; font-size: 0.85rem; margin: 10px 0 0; }
+.cm-err a { color: inherit; font-weight: 700; }
+.cm-done { text-align: center; padding: 20px 0 6px; }
+.cm-done h3 { margin: 0 0 6px; color: var(--accent-strong); }
+.cm-alt { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 14px 0 0; }
+.cm-alt a { color: #128C46; font-weight: 700; }

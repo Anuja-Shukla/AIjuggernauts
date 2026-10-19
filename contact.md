@@ -4,9 +4,11 @@ title: Contact Us
 permalink: /contact/
 ---
 
-Book a demo of HealthX or SkillX, or tell us about an AI project for your institution or business.
+Book a demo of AI Clinic or Chakravyuha AI, or tell us about an AI consulting or training project for your institution or business.
 
-<form action="https://formsubmit.co/anujaa.gshukla@gmail.com" method="POST" class="contact-form">
+Prefer chatting? Message us on <a href="https://wa.me/917303559258" target="_blank" rel="noopener">WhatsApp at +91 73035 59258</a>.
+
+<form action="https://formsubmit.co/intelliqueresearchschool@gmail.com" method="POST" class="contact-form">
   <input type="hidden" name="_subject" value="New message from AIjuggernauts contact form">
   <input type="hidden" name="_template" value="table">
   <input type="hidden" name="_captcha" value="true">
@@ -18,11 +20,15 @@ Book a demo of HealthX or SkillX, or tell us about an AI project for your instit
   <label for="email">Email</label>
   <input type="email" id="email" name="email" required>
 
+  <label for="phone">Phone / WhatsApp (optional)</label>
+  <input type="text" id="phone" name="phone">
+
   <label for="about">Interested in</label>
   <select id="about" name="interested_in">
-    <option>HealthX</option>
-    <option>SkillX</option>
+    <option>AI Clinic</option>
+    <option>Chakravyuha AI</option>
     <option>AI consulting</option>
+    <option>AI-powered training</option>
     <option>Something else</option>
   </select>
 
@@ -37,10 +43,11 @@ Book a demo of HealthX or SkillX, or tell us about an AI project for your instit
 <script>
 (function () {
   var q = new URLSearchParams(location.search), about = q.get("about"), sel = document.getElementById("about");
+  var MAP = { healthx: "AI Clinic", skillx: "AI-powered training" }; if (about) about = MAP[about.toLowerCase()] || about;
   if (about && sel) {
     [].forEach.call(sel.options, function (o) { if (o.text.toLowerCase() === about.toLowerCase()) sel.value = o.value; });
     var msg = document.getElementById("message");
-    if (msg && !msg.value && about !== "AI consulting") msg.value = "I would like to book a demo of " + about + ".";
+    if (msg && !msg.value && /clinic|chakravyuha|training/i.test(about)) msg.value = "I would like to book a demo of " + about + ".";
   }
   if (q.get("sent")) {
     var f = document.querySelector(".contact-form");

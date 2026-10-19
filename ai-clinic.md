@@ -1,8 +1,8 @@
 ---
 layout: default
-title: HealthX
-permalink: /healthx/
-description: "HealthX helps people understand medical reports, symptoms and medicines, and prepare for doctor visits, with AI-powered health education."
+title: AI Clinic
+permalink: /ai-clinic/
+description: "AI Clinic helps people understand medical reports, symptoms and medicines, and prepare for doctor visits, with AI-powered health education."
 ---
 
 <div class="hero-flex">
@@ -12,12 +12,12 @@ description: "HealthX helps people understand medical reports, symptoms and medi
     <p class="lead">Upload medical reports, explore health insights, understand symptoms and prepare for more informed conversations with healthcare professionals.</p>
     <p class="sub">Reports and discharge summaries can be simplified into several regional Indian languages.</p>
     <div class="hero-ctas">
-      <a class="btn-primary" href="{{ '/contact/' | relative_url }}?about=HealthX">Book a demo</a>
+      <a class="btn-primary" href="{{ '/contact/' | relative_url }}?about=AI%20Clinic">Book a demo</a>
       <a class="btn-secondary" href="#solutions">What you get</a>
     </div>
   </div>
   <div>
-    <video src="{{ '/assets/videos/healthx-explainer.mp4' | relative_url }}" poster="{{ '/assets/videos/healthx-explainer-poster.jpg' | relative_url }}" controls playsinline preload="none" aria-label="HealthX explainer video"></video>
+    <video src="{{ '/assets/videos/healthx-explainer.mp4' | relative_url }}" poster="{{ '/assets/videos/healthx-explainer-poster.jpg' | relative_url }}" controls playsinline preload="none" aria-label="AI Clinic explainer video"></video>
   </div>
 </div>
 
@@ -30,7 +30,7 @@ description: "HealthX helps people understand medical reports, symptoms and medi
 
 <div class="section" id="solutions">
   <div class="section-label">What you get</div>
-  <h2 class="section-title">HealthX solutions</h2>
+  <h2 class="section-title">AI Clinic solutions</h2>
   <p class="section-sub">Helping people better understand health information through AI-powered assistance.</p>
   <div class="offer-grid">
     <div class="card"><h3>Medical report interpretation</h3><p>Upload blood tests, diagnostic reports and health documents for simplified explanations.</p></div>
@@ -43,20 +43,20 @@ description: "HealthX helps people understand medical reports, symptoms and medi
 </div>
 
 <div class="section">
-  <div class="section-label">Why HealthX</div>
+  <div class="section-label">Why AI Clinic</div>
   <h2 class="section-title">Health information that makes sense</h2>
   <p class="section-sub">Clear explanations help people ask better questions and get more from every consultation.</p>
   <ul class="checks">
     <li>Simplified medical language</li><li>Better health awareness</li><li>Faster information access</li><li>Improved consultation readiness</li>
     <li>Personalised health education</li><li>Wellness guidance</li><li>AI-powered explanations</li><li>Accessible any time</li>
   </ul>
-  <p class="disclaimer" style="margin-top:30px;"><b>Important medical disclaimer.</b> HealthX provides educational information only and is not a substitute for professional medical advice, diagnosis or treatment. Always consult a qualified healthcare provider with questions about a medical condition.</p>
+  <p class="disclaimer" style="margin-top:30px;"><b>Important medical disclaimer.</b> AI Clinic provides educational information only and is not a substitute for professional medical advice, diagnosis or treatment. Always consult a qualified healthcare provider with questions about a medical condition.</p>
 </div>
 
 <div class="section">
   <div class="final-cta">
     <h2>Take charge of your health journey</h2>
     <p>Get AI-powered insights that help people understand their health and prepare for conversations with medical professionals.</p>
-    <a class="btn-primary" href="{{ '/contact/' | relative_url }}?about=HealthX">Book a demo</a>
+    <a class="btn-primary" href="{{ '/contact/' | relative_url }}?about=AI%20Clinic">Book a demo</a>
   </div>
 </div>
