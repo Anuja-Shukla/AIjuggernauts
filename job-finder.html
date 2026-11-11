@@ -1,0 +1,668 @@
+---
+layout: default
+title: AI Job Finder
+permalink: /job-finder/
+description: "Free AI job finder for students and professionals in India: upload your resume, tell us where you want to work, and get best-fit roles with ready-made searches on LinkedIn, Naukri, Indeed, Internshala and more."
+---
+<style>
+  .jf { --ok: #2E8B57; --warn: #C98A00; --bad: #D2462E; --soft: #FAF8F1; }
+  .jf-hero { padding: 26px 0 4px; }
+  .jf-kicker { display: inline-block; color: var(--accent-strong); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 12px; }
+  .jf h1.jf-title { font-family: "Playfair Display", Georgia, serif; font-size: 2.4rem; line-height: 1.12; margin: 0 0 10px; }
+  .jf h1.jf-title em { font-style: normal; color: var(--accent-strong-2); }
+  @media (max-width: 600px) { .jf h1.jf-title { font-size: 1.85rem; } }
+  .jf .lead { color: var(--muted); font-size: 1.05rem; max-width: 680px; margin: 0; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .steps span { font-size: 0.82rem; font-weight: 700; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; }
+  .steps span b { color: var(--accent-strong-2); margin-right: 4px; }
+  .jf-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-top: 22px; }
+  .jf-panel h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; margin: 0 0 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .jf-panel h2 .num { font-family: inherit; font-size: 0.8rem; font-weight: 800; color: #fff; background: var(--accent-strong); border-radius: 99px; padding: 2px 9px; }
+  .hint { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; }
+  .drop { display: block; border: 2px dashed #D9CFB2; border-radius: 14px; background: var(--soft); padding: 24px 18px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: #FFF8E8; }
+  .drop b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .drop span { color: var(--muted); font-size: 0.88rem; }
+  .drop input { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .row[hidden] { display: none; }
+  .jf-btn { font: inherit; font-weight: 700; font-size: 0.9rem; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1px solid transparent; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .jf-btn.pri { background: linear-gradient(120deg, var(--accent) 0%, var(--accent-3) 100%); color: #241505; }
+  .jf-btn.sec { background: #fff; border-color: var(--border); color: var(--text); }
+  .jf-btn.sec:hover { border-color: var(--accent); }
+  .jf-btn.small { padding: 6px 12px; font-size: 0.82rem; }
+  .paste summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--accent-strong); margin-top: 12px; }
+  .jf textarea { width: 100%; min-height: 150px; margin-top: 10px; font: inherit; font-size: 0.88rem; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #FDFCF8; color: var(--text); resize: vertical; }
+  .jf textarea:focus, .jf input:focus, .jf select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,166,35,.18); }
+  .status { margin-top: 12px; font-size: 0.88rem; color: var(--muted); min-height: 1.3em; }
+  .status.err { color: var(--bad); font-weight: 600; }
+  .status.ok { color: var(--ok); font-weight: 600; }
+  .privacy { font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; }
+
+  /* profile */
+  .prof { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .prof { grid-template-columns: 1fr; } }
+  .prof h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; font-weight: 600; background: #EEF2F8; color: var(--accent-strong); border: 1px solid #D8E1EE; border-radius: 999px; padding: 4px 6px 4px 11px; }
+  .chip.soft { background: #F3F1EA; color: var(--muted); border-color: var(--border); }
+  .chip button { border: none; background: none; color: inherit; opacity: .55; cursor: pointer; font-size: 0.95rem; line-height: 1; padding: 0 3px; }
+  .chip button:hover { opacity: 1; }
+  .add-skill { display: inline-flex; gap: 4px; }
+  .add-skill input { font: inherit; font-size: 0.82rem; width: 140px; padding: 4px 10px; border: 1px dashed var(--border); border-radius: 999px; background: #fff; color: var(--text); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .facts div { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .facts b { display: block; font-size: 1.05rem; }
+  .facts span { font-size: 0.78rem; color: var(--muted); }
+  .facts input { font: inherit; font-weight: 700; font-size: 1.05rem; width: 70px; border: 1px solid var(--border); border-radius: 8px; padding: 2px 6px; background: #fff; color: var(--text); }
+  .health { background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .health .sc { display: flex; align-items: baseline; gap: 8px; }
+  .health .sc b { font-family: "Playfair Display", Georgia, serif; font-size: 2rem; }
+  .health ul { list-style: none; padding: 0; margin: 10px 0 0; font-size: 0.86rem; }
+  .health li { padding: 3px 0; display: flex; gap: 8px; }
+
+  /* questions */
+  .qs { display: grid; gap: 18px; }
+  .q h3 { font-size: 0.95rem; margin: 0 0 8px; }
+  .q h3 small { font-weight: 400; color: var(--muted); }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opt { font: inherit; font-size: 0.85rem; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .opt input { display: none; }
+  .other-city { font: inherit; font-size: 0.85rem; padding: 6px 12px; border: 1px dashed var(--border); border-radius: 999px; width: 160px; background: #fff; color: var(--text); }
+
+  /* roles */
+  .role { border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; background: #fff; }
+  .role.top { border-color: rgba(245,166,35,.6); box-shadow: 0 10px 26px rgba(20,33,61,.07); }
+  .role-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+  .role-head h3 { margin: 0; font-size: 1.12rem; }
+  .role-head .tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-strong-2); margin-left: 8px; }
+  .match { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+  .match .bar { flex: 1; height: 10px; border-radius: 99px; background: var(--panel-hover); overflow: hidden; }
+  .match .bar i { display: block; height: 100%; border-radius: 99px; }
+  .match b { font-variant-numeric: tabular-nums; width: 44px; text-align: right; }
+  .role .why { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; font-size: 0.85rem; }
+  @media (max-width: 700px) { .role .why { grid-template-columns: 1fr; } }
+  .role .why h4 { margin: 0 0 6px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .chip.have { background: #E8F4EC; color: #1B5E3A; border-color: #BFE0CB; padding-right: 11px; }
+  .chip.gap { background: #FFF4D6; color: #6a4300; border-color: #F3D891; padding-right: 11px; }
+  .search-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; }
+  .search-bar select { font: inherit; font-size: 0.85rem; border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; background: #fff; color: var(--text); max-width: 100%; }
+  .sites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .site { font-size: 0.82rem; font-weight: 700; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; background: #fff; display: inline-flex; align-items: center; gap: 6px; }
+  .site:hover { border-color: var(--accent); background: #FFF8E8; }
+  .site i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .more-roles { text-align: center; }
+
+  /* jd */
+  .jd-out { display: none; margin-top: 14px; }
+  .jd-out.show { display: block; }
+  .verdict { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+  .verdict b.big { font-family: "Playfair Display", Georgia, serif; font-size: 2rem; }
+  .tips { font-size: 0.88rem; margin: 10px 0 0; padding-left: 20px; }
+  .tips li { margin-bottom: 4px; }
+  .empty { text-align: center; color: var(--muted); padding: 22px 10px; border: 1px dashed var(--border); border-radius: 12px; }
+  .note-box { font-size: 0.82rem; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-top: 14px; }
+</style>
+
+<div class="jf">
+
+<div class="jf-hero">
+  <div class="jf-kicker">Free tool · students, freshers &amp; professionals</div>
+  <h1 class="jf-title">AI Job Finder: <em>your resume, matched to the right roles</em></h1>
+  <p class="lead">Upload your resume and answer a few quick questions. We find the roles that fit your skills, show what to add to stand out, and open ready-made searches on India's top job sites in one click.</p>
+  <div class="steps"><span><b>1</b>Upload resume</span><span><b>2</b>Check your profile</span><span><b>3</b>Where &amp; how you want to work</span><span><b>4</b>Best-fit roles &amp; live searches</span></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="jf-panel" id="stepResume">
+  <h2><span class="num">1</span>Your resume</h2>
+  <label class="drop" id="drop" for="cvFile">
+    <input type="file" id="cvFile" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+    <b>📄 Drop your resume here, or click to choose</b>
+    <span>PDF, Word (.docx) or text file</span>
+  </label>
+  <details class="paste">
+    <summary>Or paste your resume text</summary>
+    <textarea id="cvText" placeholder="Paste the full text of your resume here."></textarea>
+    <div class="row"><button class="jf-btn pri" id="pasteBtn">Analyse my resume</button></div>
+  </details>
+  <div class="row"><button class="jf-btn sec small" id="sampleBtn">Try a sample resume (MBA student)</button></div>
+  <div class="status" id="status"></div>
+  <p class="privacy">🔒 Your resume is read inside your browser. It is never uploaded or stored, and your name and contact details are not used.</p>
+</div>
+
+<!-- STEP 2 -->
+<div class="jf-panel" id="stepProfile">
+  <h2><span class="num">2</span>What we found <small class="hint" id="srcName" style="font-family:inherit;font-size:.85rem"></small></h2>
+  <p class="hint">Remove anything that's wrong and add skills we missed. Recommendations update instantly.</p>
+  <div class="prof">
+    <div>
+      <h3>Skills</h3>
+      <div class="chips" id="skillChips"></div>
+      <div class="facts">
+        <div><label for="expYears"><span>Work experience (years)</span></label><b><input type="number" id="expYears" min="0" max="45" step="0.5"></b><span id="expNote"></span></div>
+        <div><span>Education</span><b id="eduTxt">–</b></div>
+        <div><span>Roles mentioned in your resume</span><b id="titlesTxt" style="font-size:.92rem">–</b></div>
+        <div><span>Soft skills</span><b id="softTxt" style="font-size:.92rem">–</b></div>
+      </div>
+    </div>
+    <div class="health" id="health"></div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="jf-panel" id="stepPrefs">
+  <h2><span class="num">3</span>A few quick questions</h2>
+  <div class="qs">
+    <div class="q"><h3>Where do you want to work? <small>(pick one or more)</small></h3>
+      <div class="opts" id="cityOpts"></div>
+      <div class="row" style="margin-top:8px"><input class="other-city" id="otherCity" placeholder="Another city…" aria-label="Add another city"><button class="jf-btn sec small" id="addCity">Add</button></div>
+    </div>
+    <div class="q"><h3>Work mode</h3><div class="opts" data-pref="mode"></div></div>
+    <div class="q"><h3>What are you looking for?</h3><div class="opts" data-pref="type"></div></div>
+    <div class="q"><h3>Your level <small>(we guessed from your resume)</small></h3><div class="opts" data-pref="level"></div></div>
+    <div class="q"><h3>Show jobs posted in the last</h3><div class="opts" data-pref="age"></div></div>
+    <div class="q"><h3>How open are you to new fields?</h3><div class="opts" data-pref="stretch"></div></div>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="jf-panel" id="stepRoles">
+  <h2><span class="num">4</span>Your best-fit roles</h2>
+  <p class="hint" id="rolesHint"></p>
+  <div id="roles"></div>
+  <div class="note-box">Each button opens a fresh search on that job site with your role, city and filters already filled in. Results come straight from the site. Some sites ask you to log in, and a few filters may be applied differently on each site.</div>
+</div>
+
+<!-- JD CHECK -->
+<div class="jf-panel" id="stepJD">
+  <h2>Found a job you like? Check your fit</h2>
+  <p class="hint">Paste the job description to see how well your resume matches, what's missing, and how to tailor your application.</p>
+  <textarea id="jdText" placeholder="Paste the full job description here…"></textarea>
+  <div class="row"><button class="jf-btn pri" id="jdBtn">Check my match</button></div>
+  <div class="jd-out" id="jdOut"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Apply smarter</div>
+  <h2 class="section-title">Five habits that get more interview calls</h2>
+  <div class="feature-grid">
+    <div class="feature-item"><h4>Mirror the job's words</h4><p>Use the exact skill names from the job post (if you really have them). Many companies filter resumes by keywords first.</p></div>
+    <div class="feature-item"><h4>Apply early</h4><p>Filter to the last 24 hours or week. Early applicants are more likely to be seen.</p></div>
+    <div class="feature-item"><h4>Show numbers</h4><p>"Grew leads by 30%" beats "responsible for leads". Every bullet should show a result.</p></div>
+    <div class="feature-item"><h4>Ask for referrals</h4><p>Find alumni at the company on LinkedIn and send a short, specific note.</p></div>
+    <div class="feature-item"><h4>Close one skill gap a month</h4><p>Pick the skill that appears most in your "add to stand out" list and build a small project with it.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="final-cta">
+    <h2>Ready for the interview?</h2>
+    <p>Practise with AI interview simulations for HR, technical and case rounds, with instant feedback.</p>
+    <a class="btn-primary" href="{{ '/contact/' | relative_url }}?about=AI-powered%20training">Ask about interview practice</a>
+  </div>
+</div>
+
+</div>
+
+{% raw %}
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+const WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+const MAMMOTH = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
+const KEY = 'aij-jobfinder-prefs-v1';
+
+/* ===================== Knowledge base ===================== */
+// [skill, regex source]
+const SKILLS = [
+  ['Python', 'python'], ['SQL', 'sql|mysql|postgres(?:ql)?|t-sql|pl\\/sql'], ['Excel', 'ms excel|advanced excel|excel|vlookup|pivot tables?'],
+  ['Power BI', 'power ?bi'], ['Tableau', 'tableau'], ['R', 'rstudio|r programming|\\bR(?=\\s*[,/|]\\s*(?:python|sql|spss|stata|excel))|(?:python|sql|spss|stata)\\s*[,/|]\\s*R\\b'],
+  ['Statistics', 'statistic(?:s|al)|hypothesis testing|regression|anova'], ['Machine learning', 'machine learning|\\bml\\b|scikit|sklearn|xgboost|random forest'],
+  ['Deep learning', 'deep learning|tensorflow|pytorch|keras|neural networks?'], ['NLP', '\\bnlp\\b|natural language processing|llms?\\b|generative ai|gen ?ai|prompt engineering'],
+  ['Data visualisation', 'data visuali[sz]ation|dashboards?'], ['Pandas / NumPy', 'pandas|numpy'], ['Big data', 'spark|hadoop|big data|databricks|snowflake'],
+  ['Data analysis', 'data analy(?:sis|tics|zed|sed)|analysing data|analyzing data'], ['A/B testing', 'a\\/b test|ab testing|experimentation'],
+  ['Google Analytics', 'google analytics|\\bga4\\b'], ['SPSS / Stata', 'spss|stata|eviews|smartpls|amos'],
+  ['Java', 'java(?!script)'], ['JavaScript', 'javascript|typescript|\\bjs\\b'], ['React', 'react(?:\\.js|js)?|angular|vue(?:\\.js)?|next\\.js'], ['Node.js', 'node(?:\\.js|js)|express(?:\\.js)?'],
+  ['HTML / CSS', 'html5?|css3?|tailwind|bootstrap'], ['C / C++', 'c\\+\\+|\\bc programming'], ['C# / .NET', 'c#|\\.net\\b|asp\\.net'], ['Git', '\\bgit\\b|github|gitlab'],
+  ['AWS', '\\baws\\b|amazon web services'], ['Azure', 'azure'], ['Google Cloud', '\\bgcp\\b|google cloud'], ['Docker / Kubernetes', 'docker|kubernetes|\\bk8s\\b'],
+  ['APIs', 'rest(?:ful)? apis?|\\bapis?\\b|microservices'], ['Data structures & algorithms', 'data structures|algorithms|\\bdsa\\b|leetcode'],
+  ['Software testing', 'selenium|test cases|manual testing|automation testing|\\bqa\\b|quality assurance|jmeter|postman'], ['DevOps / CI-CD', 'ci\\/cd|jenkins|devops|terraform|ansible'], ['Linux', 'linux|unix|shell scripting|bash'],
+  ['Product management', 'product management|product roadmap|\\bprd\\b|product requirements?|product strategy|product lifecycle'], ['Agile / Scrum', 'agile|scrum|sprints?|kanban'],
+  ['JIRA', 'jira|confluence'], ['User research', 'user research|customer interviews|usability testing|user interviews|persona'], ['Figma / wireframing', 'figma|wireframes?|wireframing|prototyp(?:e|ing)|adobe xd|sketch app'],
+  ['Product analytics', 'mixpanel|amplitude|funnels?|retention|cohorts?|product metrics|north star'], ['Go-to-market', 'go-to-market|\\bgtm\\b|product launch'],
+  ['Stakeholder management', 'stakeholders?'], ['Market research', 'market research|consumer research|primary research|secondary research|survey design|focus groups?'],
+  ['Business analysis', 'business analysis|requirement gathering|requirements gathering|\\bbrd\\b|process mapping|gap analysis|use cases'],
+  ['Strategy', 'strategy|strategic|competitive analysis|market entry|business plan'], ['Financial modelling', 'financial model(?:l)?ing|financial models?|\\bdcf\\b|valuation'],
+  ['Presentations', 'powerpoint|presentations?|\\bppt\\b|storytelling|storyboard'], ['Problem solving', 'problem[- ]solving|structured thinking|case competitions?|case studies'],
+  ['Project management', 'project management|\\bpmp\\b|prince2|project planning|project coordination|milestones'], ['Lean / Six Sigma', 'six sigma|lean|kaizen|process improvement|green belt'],
+  ['Accounting', 'accounting|bookkeeping|journal entries|reconciliation|accounts payable|accounts receivable|ledger'], ['Tally', 'tally'], ['GST / taxation', '\\bgst\\b|\\btds\\b|income tax|taxation|tax filing'],
+  ['Audit', 'audit(?:ing)?|internal control'], ['IFRS / Ind AS', 'ifrs|ind ?as\\b|gaap'], ['Equity research', 'equity research|stock analysis|portfolio management|investment analysis|mutual funds?|capital markets?'],
+  ['Financial analysis', 'financial analysis|ratio analysis|financial statements|budgeting|forecasting|variance analysis|fp&a|mis reports?'],
+  ['Banking & credit', 'credit appraisal|credit analysis|\\bloans?\\b|underwriting|\\bkyc\\b|\\baml\\b|retail banking|lending'], ['Risk management', 'risk management|credit risk|market risk|operational risk'],
+  ['Bloomberg / Capital IQ', 'bloomberg|capital iq|factset|prowess'], ['CFA', '\\bcfa\\b'], ['CA', 'chartered accountant|\\bca (?:inter|intermediate|final)\\b|\\bca\\b(?=,|\\s*\\()'],
+  ['Digital marketing', 'digital marketing|performance marketing|paid ads|google ads|meta ads|facebook ads|\\bppc\\b|paid media'], ['SEO / SEM', '\\bseo\\b|\\bsem\\b|keyword research|search engine optimi[sz]ation'],
+  ['Social media marketing', 'social media|instagram|linkedin marketing|content calendar|influencer'], ['Content writing', 'content writing|copywriting|blog(?:s|ging)?|content creation|editing|proofreading'],
+  ['Brand management', 'brand management|branding|brand strategy|brand campaigns?|campaigns?'], ['CRM', '\\bcrm\\b|salesforce|hubspot|zoho'],
+  ['Sales & business development', 'sales|business development|lead generation|cold calling|\\bb2b\\b|client acquisition|negotiation|revenue targets?'], ['Email marketing', 'email marketing|mailchimp|newsletters?'],
+  ['Marketing analytics', 'marketing analytics|\\broi\\b|\\bcac\\b|conversion rates?|attribution'], ['Key account management', 'key accounts?|account management|client relationships?|client servicing'],
+  ['Recruitment', 'recruit(?:ment|ing|er)?|talent acquisition|sourcing candidates|screening|hiring'], ['HR operations', 'hr operations|onboarding|payroll|hrms|employee records|hr policies'],
+  ['Employee engagement', 'employee engagement|employee experience|culture initiatives'], ['Performance management', 'performance management|appraisals?|\\bokrs?\\b'],
+  ['Compensation & benefits', 'compensation|benefits administration|c&b'], ['Labour law', 'labou?r laws?|statutory compliance|\\bpf\\b|\\besi\\b'],
+  ['Supply chain', 'supply chain|logistics|procurement|vendor management|inventory|warehous(?:e|ing)|demand planning'], ['SAP / ERP', '\\bsap\\b|\\berp\\b|oracle (?:erp|ebs)|ms dynamics'],
+  ['Operations', 'operations management|\\bsops?\\b|quality control|process excellence|operational efficiency'], ['Customer service', 'customer service|customer support|customer success|helpdesk|customer experience'],
+  ['UI / UX design', 'ui\\/ux|ux design|ui design|user experience|user interface|interaction design'], ['Graphic design', 'photoshop|illustrator|canva|graphic design|coreldraw'], ['Video editing', 'premiere pro|after effects|video editing|final cut'],
+  ['Research', 'research paper|literature review|qualitative research|quantitative research|research methodology|published']
+];
+const SOFT = [['Communication', 'communication'], ['Leadership', 'led a team|team lead|leadership|managed a team|captain|president'], ['Teamwork', 'teamwork|collaborat'], ['Time management', 'time management|deadlines'], ['Public speaking', 'public speaking|anchor|debate']];
+
+// role families: skills weights, titles by level, slugs for job sites
+const ROLES = [
+  { id: 'da', name: 'Data Analyst', fam: 'Data & analytics', k: { 'SQL': 3, 'Excel': 3, 'Power BI': 3, 'Tableau': 3, 'Data analysis': 3, 'Python': 2, 'Statistics': 2, 'Data visualisation': 2, 'Pandas / NumPy': 2, 'R': 1, 'Google Analytics': 1 }, t: [['Data Analyst Intern', 'Junior Data Analyst', 'Data Analyst'], ['Data Analyst', 'Senior Data Analyst'], ['Lead Data Analyst', 'Analytics Manager']], is: 'data-analytics', wf: 'data-analyst', deg: /b\.?tech|b\.?sc|bca|mca|statistics|economics|mba|pgdm/i },
+  { id: 'ba', name: 'Business Analyst', fam: 'Business & consulting', k: { 'Business analysis': 3, 'Excel': 3, 'SQL': 2, 'Power BI': 2, 'Data analysis': 2, 'Stakeholder management': 2, 'Tableau': 1, 'Agile / Scrum': 1, 'JIRA': 1, 'Presentations': 1, 'Lean / Six Sigma': 1 }, t: [['Business Analyst Intern', 'Associate Business Analyst', 'Business Analyst'], ['Business Analyst', 'Senior Business Analyst'], ['Lead Business Analyst', 'Business Analysis Manager']], is: 'business-analytics', wf: 'business-analyst', deg: /mba|pgdm|b\.?tech|bba|b\.?com/i },
+  { id: 'ds', name: 'Data Scientist', fam: 'Data & analytics', k: { 'Python': 3, 'Machine learning': 3, 'Statistics': 3, 'Deep learning': 2, 'NLP': 2, 'SQL': 2, 'Pandas / NumPy': 2, 'Big data': 1, 'R': 1 }, t: [['Data Science Intern', 'Junior Data Scientist', 'Data Scientist'], ['Data Scientist', 'Senior Data Scientist'], ['Lead Data Scientist', 'Data Science Manager']], is: 'data-science', wf: 'data-scientist', deg: /b\.?tech|m\.?tech|statistics|mathematics|b\.?sc|m\.?sc|phd/i },
+  { id: 'pm', name: 'Product Manager', fam: 'Product', k: { 'Product management': 3, 'Agile / Scrum': 2, 'User research': 2, 'Product analytics': 2, 'Go-to-market': 2, 'Stakeholder management': 2, 'JIRA': 1, 'Figma / wireframing': 1, 'SQL': 1, 'Strategy': 1, 'Market research': 1, 'A/B testing': 1 }, t: [['Associate Product Manager', 'Product Analyst', 'Product Management Intern'], ['Product Manager'], ['Senior Product Manager', 'Group Product Manager']], is: 'product-management', wf: 'product-manager', deg: /mba|pgdm|b\.?tech/i },
+  { id: 'sde', name: 'Software Developer', fam: 'Technology', k: { 'JavaScript': 3, 'React': 3, 'Java': 2, 'Node.js': 2, 'HTML / CSS': 2, 'C / C++': 2, 'C# / .NET': 2, 'Git': 2, 'APIs': 2, 'Data structures & algorithms': 2, 'Python': 1, 'AWS': 1, 'Docker / Kubernetes': 1, 'SQL': 1 }, t: [['Software Engineer Intern', 'Software Engineer', 'Full Stack Developer'], ['Software Engineer', 'Senior Software Engineer'], ['Lead Software Engineer', 'Engineering Manager']], is: 'web-development', wf: 'software-engineer', deg: /b\.?tech|b\.?e\b|bca|mca|m\.?tech|computer/i },
+  { id: 'dm', name: 'Digital Marketing', fam: 'Marketing', k: { 'Digital marketing': 3, 'SEO / SEM': 3, 'Social media marketing': 3, 'Content writing': 2, 'Google Analytics': 2, 'Email marketing': 2, 'Marketing analytics': 2, 'Brand management': 1 }, t: [['Digital Marketing Intern', 'Digital Marketing Executive'], ['Digital Marketing Manager', 'Performance Marketing Manager'], ['Head of Digital Marketing']], is: 'digital-marketing', wf: 'marketing-manager', deg: /mba|pgdm|bba|mass comm|ba\b/i },
+  { id: 'bm', name: 'Brand & Marketing Manager', fam: 'Marketing', k: { 'Brand management': 3, 'Market research': 2, 'Marketing analytics': 2, 'Strategy': 2, 'Go-to-market': 2, 'Digital marketing': 1, 'Presentations': 1, 'Sales & business development': 1 }, t: [['Marketing Management Trainee', 'Brand Executive', 'Assistant Brand Manager'], ['Brand Manager', 'Marketing Manager'], ['Senior Brand Manager', 'Head of Marketing']], is: 'marketing', wf: 'marketing-manager', deg: /mba|pgdm/i },
+  { id: 'sales', name: 'Sales & Business Development', fam: 'Sales', k: { 'Sales & business development': 3, 'CRM': 2, 'Key account management': 2, 'Presentations': 1, 'Market research': 1, 'Customer service': 1 }, t: [['Business Development Associate', 'Sales Trainee', 'Business Development Executive'], ['Business Development Manager', 'Key Account Manager'], ['Regional Sales Manager', 'Head of Sales']], is: 'business-development', wf: 'sales-manager', deg: /mba|pgdm|bba|b\.?com/i },
+  { id: 'fa', name: 'Financial Analyst', fam: 'Finance', k: { 'Financial analysis': 3, 'Financial modelling': 3, 'Excel': 2, 'CFA': 2, 'Accounting': 1, 'Equity research': 1, 'Bloomberg / Capital IQ': 1, 'Presentations': 1, 'Power BI': 1 }, t: [['Financial Analyst Intern', 'Junior Financial Analyst', 'Financial Analyst'], ['Financial Analyst', 'Senior Financial Analyst', 'FP&A Analyst'], ['Finance Manager', 'FP&A Manager']], is: 'finance', wf: 'financial-analyst', deg: /mba|pgdm|b\.?com|m\.?com|cfa|\bca\b|economics/i },
+  { id: 'ib', name: 'Investment Banking & Equity Research', fam: 'Finance', k: { 'Financial modelling': 3, 'Equity research': 3, 'Bloomberg / Capital IQ': 2, 'Financial analysis': 2, 'CFA': 2, 'Presentations': 1, 'Excel': 1 }, t: [['Investment Banking Analyst', 'Equity Research Associate'], ['Equity Research Analyst', 'Investment Banking Associate'], ['Vice President Investment Banking']], is: 'finance', wf: '', deg: /mba|pgdm|cfa|\bca\b|b\.?com|economics/i },
+  { id: 'acc', name: 'Accounts, Audit & Tax', fam: 'Finance', k: { 'Accounting': 3, 'Tally': 3, 'GST / taxation': 3, 'CA': 3, 'Audit': 2, 'IFRS / Ind AS': 2, 'Excel': 1 }, t: [['Accounts Trainee', 'Junior Accountant', 'Audit Associate'], ['Accountant', 'Tax Consultant', 'Senior Audit Associate'], ['Accounts Manager', 'Financial Controller']], is: 'accounts', wf: '', deg: /b\.?com|m\.?com|\bca\b|cma|cs\b/i },
+  { id: 'bank', name: 'Banking & Credit', fam: 'Finance', k: { 'Banking & credit': 3, 'Risk management': 3, 'Financial analysis': 1, 'Sales & business development': 1, 'Key account management': 1, 'CRM': 1 }, t: [['Management Trainee Banking', 'Credit Analyst', 'Relationship Manager Trainee'], ['Relationship Manager', 'Credit Manager'], ['Branch Manager', 'Senior Credit Manager']], is: 'finance', wf: '', deg: /mba|pgdm|b\.?com|bba/i },
+  { id: 'cons', name: 'Management Consultant', fam: 'Business & consulting', k: { 'Strategy': 3, 'Problem solving': 3, 'Presentations': 2, 'Market research': 2, 'Financial modelling': 1, 'Business analysis': 1, 'Excel': 1, 'Project management': 1 }, t: [['Associate Consultant', 'Business Analyst Consulting', 'Consulting Intern'], ['Consultant', 'Senior Consultant'], ['Engagement Manager', 'Consulting Manager']], is: 'consulting', wf: '', deg: /mba|pgdm|b\.?tech|economics/i },
+  { id: 'hr', name: 'HR & Talent Acquisition', fam: 'People', k: { 'Recruitment': 3, 'HR operations': 3, 'Employee engagement': 2, 'Performance management': 2, 'Compensation & benefits': 2, 'Labour law': 2 }, t: [['HR Intern', 'HR Executive', 'Talent Acquisition Executive'], ['HR Business Partner', 'Talent Acquisition Specialist'], ['HR Manager', 'Head of HR']], is: 'human-resources-hr', wf: 'recruiter', deg: /mba|pgdm|hr|bba|psychology/i },
+  { id: 'ops', name: 'Operations & Supply Chain', fam: 'Operations', k: { 'Supply chain': 3, 'SAP / ERP': 3, 'Operations': 3, 'Lean / Six Sigma': 2, 'Project management': 1, 'Excel': 1, 'Data analysis': 1 }, t: [['Operations Executive', 'Supply Chain Analyst', 'Management Trainee Operations'], ['Operations Manager', 'Supply Chain Manager'], ['Head of Operations']], is: 'operations', wf: 'operations-manager', deg: /mba|pgdm|b\.?tech|b\.?e\b/i },
+  { id: 'proj', name: 'Project Manager', fam: 'Operations', k: { 'Project management': 3, 'Agile / Scrum': 2, 'JIRA': 2, 'Stakeholder management': 2, 'Lean / Six Sigma': 1, 'Presentations': 1 }, t: [['Project Coordinator', 'PMO Analyst', 'Associate Project Manager'], ['Project Manager'], ['Senior Project Manager', 'Program Manager']], is: 'project-management', wf: 'project-manager', deg: /mba|pgdm|b\.?tech|pmp/i },
+  { id: 'cs', name: 'Customer Success', fam: 'Sales', k: { 'Customer service': 3, 'CRM': 2, 'Key account management': 2, 'Sales & business development': 1 }, t: [['Customer Success Associate', 'Customer Support Executive'], ['Customer Success Manager'], ['Head of Customer Success']], is: 'customer-service', wf: 'customer-success-manager', deg: /./ },
+  { id: 'ux', name: 'UI/UX Designer', fam: 'Design', k: { 'UI / UX design': 3, 'Figma / wireframing': 3, 'User research': 2, 'Graphic design': 2, 'HTML / CSS': 1 }, t: [['UI/UX Design Intern', 'Junior UX Designer', 'UI/UX Designer'], ['Product Designer', 'UX Designer'], ['Senior Product Designer', 'Design Lead']], is: 'ui-ux-design', wf: 'product-designer', deg: /design|b\.?des|m\.?des|nid|fine arts/i },
+  { id: 'content', name: 'Content & Communications', fam: 'Marketing', k: { 'Content writing': 3, 'Social media marketing': 2, 'SEO / SEM': 1, 'Graphic design': 1, 'Video editing': 1 }, t: [['Content Writing Intern', 'Content Writer', 'Communications Executive'], ['Content Strategist', 'Content Manager'], ['Head of Content']], is: 'content-writing', wf: 'content-writer', deg: /english|journalism|mass comm|ba\b|ma\b/i },
+  { id: 'qa', name: 'QA & Test Engineer', fam: 'Technology', k: { 'Software testing': 3, 'Java': 1, 'Python': 1, 'SQL': 1, 'Agile / Scrum': 1, 'JIRA': 1, 'Git': 1 }, t: [['QA Trainee', 'Software Test Engineer', 'QA Engineer'], ['Senior QA Engineer', 'SDET'], ['QA Lead', 'QA Manager']], is: 'software-testing', wf: 'qa-engineer', deg: /b\.?tech|b\.?e\b|bca|mca|b\.?sc/i },
+  { id: 'cloud', name: 'Cloud & DevOps Engineer', fam: 'Technology', k: { 'AWS': 3, 'Docker / Kubernetes': 3, 'DevOps / CI-CD': 3, 'Azure': 2, 'Google Cloud': 2, 'Linux': 2, 'Python': 1, 'Git': 1 }, t: [['Cloud Support Associate', 'Junior DevOps Engineer', 'DevOps Engineer'], ['Cloud Engineer', 'Senior DevOps Engineer'], ['DevOps Lead', 'Cloud Architect']], is: 'cloud-computing', wf: 'devops-engineer', deg: /b\.?tech|b\.?e\b|bca|mca/i },
+  { id: 'ra', name: 'Research Analyst', fam: 'Business & consulting', k: { 'Market research': 3, 'Research': 3, 'Excel': 2, 'SPSS / Stata': 2, 'Statistics': 1, 'Presentations': 1, 'Data analysis': 1 }, t: [['Research Associate', 'Research Analyst Intern', 'Market Research Analyst'], ['Research Analyst', 'Senior Research Analyst'], ['Research Manager']], is: 'market-business-research', wf: '', deg: /mba|pgdm|economics|statistics|phd|m\.?a\b|m\.?sc/i }
+];
+const CITIES = [
+  { n: 'Delhi NCR', re: /\b(new delhi|delhi|ncr)\b/i, li: 'Delhi, India', nk: 'delhi-ncr', is: 'delhi', wf: 'new-delhi' },
+  { n: 'Gurugram', re: /\b(gurgaon|gurugram)\b/i, li: 'Gurugram, Haryana, India', nk: 'gurgaon', is: 'gurgaon', wf: 'gurgaon' },
+  { n: 'Noida', re: /\b(noida|greater noida)\b/i, li: 'Noida, Uttar Pradesh, India', nk: 'noida', is: 'noida', wf: 'noida' },
+  { n: 'Bengaluru', re: /\b(bangalore|bengaluru)\b/i, li: 'Bengaluru, Karnataka, India', nk: 'bangalore', is: 'bangalore', wf: 'bangalore' },
+  { n: 'Mumbai', re: /\b(mumbai|bombay|navi mumbai|thane)\b/i, li: 'Mumbai, Maharashtra, India', nk: 'mumbai', is: 'mumbai', wf: 'mumbai' },
+  { n: 'Pune', re: /\bpune\b/i, li: 'Pune, Maharashtra, India', nk: 'pune', is: 'pune', wf: 'pune' },
+  { n: 'Hyderabad', re: /\b(hyderabad|secunderabad)\b/i, li: 'Hyderabad, Telangana, India', nk: 'hyderabad', is: 'hyderabad', wf: 'hyderabad' },
+  { n: 'Chennai', re: /\b(chennai|madras)\b/i, li: 'Chennai, Tamil Nadu, India', nk: 'chennai', is: 'chennai', wf: 'chennai' },
+  { n: 'Kolkata', re: /\b(kolkata|calcutta)\b/i, li: 'Kolkata, West Bengal, India', nk: 'kolkata', is: 'kolkata', wf: '' },
+  { n: 'Ahmedabad', re: /\bahmedabad\b/i, li: 'Ahmedabad, Gujarat, India', nk: 'ahmedabad', is: 'ahmedabad', wf: '' },
+  { n: 'Jaipur', re: /\bjaipur\b/i, li: 'Jaipur, Rajasthan, India', nk: 'jaipur', is: 'jaipur', wf: '' },
+  { n: 'Chandigarh', re: /\b(chandigarh|mohali)\b/i, li: 'Chandigarh, India', nk: 'chandigarh', is: 'chandigarh', wf: '' },
+  { n: 'Kochi', re: /\b(kochi|cochin)\b/i, li: 'Kochi, Kerala, India', nk: 'kochi', is: 'kochi', wf: '' },
+  { n: 'Indore', re: /\bindore\b/i, li: 'Indore, Madhya Pradesh, India', nk: 'indore', is: 'indore', wf: '' },
+  { n: 'Lucknow', re: /\blucknow\b/i, li: 'Lucknow, Uttar Pradesh, India', nk: 'lucknow', is: 'lucknow', wf: '' }
+];
+const REMOTE = { n: 'Remote', li: 'India', nk: '', is: '', wf: '' };
+const ANY = { n: 'Anywhere in India', li: 'India', nk: '', is: '', wf: '' };
+const LEVELS = [['fresher', 'Fresher / intern (0–1 yr)'], ['junior', 'Early career (1–3 yrs)'], ['mid', 'Mid-level (3–6 yrs)'], ['senior', 'Senior (6–10 yrs)'], ['lead', 'Leadership (10+ yrs)']];
+const PREF_OPTS = {
+  mode: [['any', 'Any'], ['office', 'In office'], ['hybrid', 'Hybrid'], ['remote', 'Remote']],
+  type: [['full', 'Full-time job'], ['intern', 'Internship'], ['both', 'Both']],
+  level: LEVELS,
+  age: [['1', '24 hours'], ['7', 'Week'], ['30', 'Month']],
+  stretch: [['close', 'Stay close to my experience'], ['open', 'Show stretch roles too']]
+};
+
+/* ===================== State ===================== */
+let P = { cities: [], mode: 'any', type: 'full', level: 'fresher', age: '7', stretch: 'close', levelTouched: false };
+try { Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+let R = null; // resume profile
+
+/* ===================== Reading files ===================== */
+function setStatus(msg, cls) { const s = $('status'); s.className = 'status' + (cls ? ' ' + cls : ''); s.innerHTML = msg; }
+let pdfLib = null;
+const loadPdf = () => pdfLib || (pdfLib = import(PDFJS).then(m => { m.GlobalWorkerOptions.workerSrc = WORKER; return m; }).catch(e => { pdfLib = null; throw e; }));
+let mamLib = null;
+const loadMammoth = () => mamLib || (mamLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = MAMMOTH; s.onload = () => res(window.mammoth); s.onerror = () => { mamLib = null; rej(new Error('load')); }; document.head.appendChild(s); }));
+async function readFile(file) {
+  if (!file) return;
+  const name = file.name || 'resume';
+  setStatus('Reading ' + esc(name) + '…');
+  try {
+    let text = '';
+    if (/\.pdf$/i.test(name) || file.type === 'application/pdf') {
+      const lib = await loadPdf();
+      const doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+      for (let n = 1; n <= Math.min(doc.numPages, 6); n++) {
+        const tc = await (await doc.getPage(n)).getTextContent();
+        let lastY = null, line = '';
+        tc.items.forEach(it => { if (!('str' in it)) return; const y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 3) { text += line + '\n'; line = ''; } line += (line && !/\s$/.test(line) && it.str && !/^\s/.test(it.str) ? ' ' : '') + it.str; lastY = y; if (it.hasEOL) { text += line + '\n'; line = ''; lastY = null; } });
+        text += line + '\n';
+      }
+    } else if (/\.docx$/i.test(name)) {
+      const m = await loadMammoth();
+      text = (await m.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+    } else if (/\.doc$/i.test(name)) {
+      setStatus('Old .doc files cannot be read. Save it as .docx or PDF, or paste the text.', 'err'); return;
+    } else {
+      text = await file.text();
+    }
+    if (text.replace(/\s/g, '').length < 150) { setStatus('Very little text was found. If your resume is a scanned image, save it as a text PDF or paste the text instead.', 'err'); return; }
+    analyse(text, name);
+    setStatus('Done! Check your profile below, then answer the quick questions.', 'ok');
+    $('stepProfile').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    setStatus('Sorry, that file could not be read. Check your internet connection (the reader loads once) or paste your resume text instead.', 'err');
+  }
+}
+$('cvFile').addEventListener('change', e => readFile(e.target.files[0]));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+$('pasteBtn').onclick = () => {
+  const t = $('cvText').value;
+  if (t.replace(/\s/g, '').length < 150) { setStatus('Paste your full resume (at least a few lines about your education, experience and skills).', 'err'); return; }
+  analyse(t, 'Pasted resume'); setStatus('Done! Check your profile below.', 'ok'); $('stepProfile').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/* ===================== Analysis ===================== */
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
+function parseDate(s, end) {
+  s = s.toLowerCase().trim();
+  if (/present|current|now|till date|to date|ongoing|date/.test(s)) { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); }
+  let m = s.match(/([a-z]{3,9})\.?\s*'?(\d{2,4})/);
+  if (m && MONTHS[m[1].slice(0, 4)] != null || m && MONTHS[m[1].slice(0, 3)] != null) { let y = +m[2]; if (y < 100) y += 2000; return y * 12 + (MONTHS[m[1].slice(0, 4)] != null ? MONTHS[m[1].slice(0, 4)] : MONTHS[m[1].slice(0, 3)]); }
+  m = s.match(/(\d{1,2})\s*[\/.-]\s*(\d{4})/); if (m) return +m[2] * 12 + (+m[1] - 1);
+  m = s.match(/(\d{4})/); if (m) return +m[1] * 12 + (end ? 11 : 0);
+  return null;
+}
+function analyse(text, label) {
+  const raw = text.replace(/\r/g, '');
+  const low = ' ' + raw.toLowerCase().replace(/\s+/g, ' ') + ' ';
+  // skills
+  const skills = [];
+  SKILLS.forEach(([name, re]) => { if (new RegExp('(?:^|[^a-z0-9])(?:' + re + ')(?![a-z0-9])', 'i').test(low)) skills.push(name); });
+  const soft = SOFT.filter(([, re]) => new RegExp(re, 'i').test(low)).map(x => x[0]);
+  // sections + experience
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  let section = 'other'; const ranges = [];
+  const RANGE = /((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*'?\d{2,4}|\d{1,2}\s*[\/.]\s*\d{4}|\b(?:19|20)\d{2}\b)\s*(?:-|–|—|to|till|until)\s*((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*'?\d{2,4}|\d{1,2}\s*[\/.]\s*\d{4}|\b(?:19|20)\d{2}\b|present|current|now|till date|to date|date|ongoing)/gi;
+  lines.forEach((l, i) => {
+    const L = l.toLowerCase();
+    if (l.length < 45 && /^(education|academic|qualifications?|academics|scholastic)/.test(L)) section = 'edu';
+    else if (l.length < 45 && /(experience|employment|work history|career history|professional background)/.test(L) && !/years/.test(L)) section = 'work';
+    else if (l.length < 45 && /^(internships?|summer internship)/.test(L)) section = 'intern';
+    else if (l.length < 45 && /^(projects?|skills|technical skills|certifications?|achievements|extra[- ]curricular|positions? of responsibility|awards|publications|languages|interests|hobbies)/.test(L)) section = 'other';
+    let m; RANGE.lastIndex = 0;
+    while ((m = RANGE.exec(l))) {
+      const a = parseDate(m[1], false), b = parseDate(m[2], true);
+      if (a == null || b == null || b < a || b - a > 12 * 45) continue;
+      const ctx = (lines[i - 1] || '') + ' ' + l + ' ' + (lines[i + 1] || '');
+      const isIntern = section === 'intern' || /\bintern(ship)?\b|trainee|summer project|live project/i.test(ctx);
+      const isEdu = section === 'edu' || /\b(b\.?tech|b\.?e\.?|mba|pgdm|bba|bca|mca|b\.?com|m\.?com|b\.?sc|m\.?sc|class x|class xii|cbse|icse|hsc|ssc|university|college|school|cgpa|gpa|percentage)\b/i.test(l);
+      if (isEdu && !isIntern && section !== 'work') continue;
+      if (section === 'other' && !isIntern && !/(manager|executive|analyst|engineer|developer|associate|consultant|officer|lead|head|intern|specialist|coordinator|assistant)/i.test(ctx)) continue;
+      ranges.push({ a, b, intern: isIntern });
+    }
+  });
+  const merge = arr => { const s = arr.slice().sort((x, y) => x.a - y.a); const out = []; s.forEach(r => { const last = out[out.length - 1]; if (last && r.a <= last.b + 1) last.b = Math.max(last.b, r.b); else out.push({ a: r.a, b: r.b }); }); return out.reduce((t, r) => t + (r.b - r.a + 1), 0); };
+  const workM = merge(ranges.filter(r => !r.intern)), internM = merge(ranges.filter(r => r.intern));
+  let years = Math.round(workM / 6) / 2;
+  const stated = [...low.matchAll(/(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:work |professional |industry |total )?experience/g)].map(m => +m[1]);
+  if (stated.length) years = Math.max(years, Math.max(...stated));
+  // education
+  const EDU = [['PhD', /\bph\.?\s?d\b|doctorate/i], ['MBA / PGDM', /\bmba\b|\bpgdm\b|\bpgdbm\b|post graduate diploma in management/i], ['M.Tech', /\bm\.?\s?tech\b/i], ['MCA', /\bmca\b/i], ['M.Com', /\bm\.?\s?com\b/i], ['M.Sc', /\bm\.?\s?sc\b/i], ['MA', /\bm\.a\.?(?=\s|,)|master of arts/i], ['B.Tech / B.E.', /\bb\.?\s?tech\b|\bb\.e\.?\b|bachelor of engineering/i], ['BCA', /\bbca\b/i], ['B.Com', /\bb\.?\s?com\b/i], ['BBA', /\bbba\b|\bbms\b/i], ['B.Sc', /\bb\.?\s?sc\b/i], ['BA', /\bb\.a\.?(?=\s|,)|bachelor of arts/i], ['CA', /chartered accountant|\bca (?:inter|final)/i], ['CFA', /\bcfa\b/i]];
+  const edu = EDU.filter(([, re]) => re.test(raw)).map(x => x[0]);
+  // titles mentioned
+  const NAME_IS_TITLE = new Set(['da', 'ba', 'ds', 'pm', 'sde', 'fa', 'cons', 'proj', 'ux', 'ra']);
+  const titles = ROLES.filter(r => r.t.flat().concat(NAME_IS_TITLE.has(r.id) ? [r.name] : []).some(t => new RegExp('\\b' + t.toLowerCase().replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + '\\b').test(low))).map(r => r.name);
+  // cities
+  const cities = CITIES.filter(c => c.re.test(raw)).map(c => c.n);
+  // health check
+  const words = raw.split(/\s+/).filter(Boolean).length;
+  const bullets = lines.filter(l => /^[•●▪◦\-–*]/.test(l)).length;
+  const numbers = (raw.match(/\b\d+(?:\.\d+)?\s?(?:%|percent|x\b|lakh|crore|k\b|cr\b)|₹\s?\d|\$\s?\d|\b\d{2,}\+?\s+(?:users|clients|customers|leads|students|members|people|stores|accounts)/gi) || []).length;
+  const verbs = (low.match(/\b(led|built|launched|increased|reduced|improved|designed|developed|created|managed|delivered|grew|achieved|analysed|analyzed|automated|implemented|negotiated|optimi[sz]ed|streamlined|won)\b/g) || []).length;
+  const has = re => re.test(raw);
+  const checks = [
+    [has(/[\w.+-]+@[\w-]+\.[\w.]+/), 'Email address included'],
+    [has(/(\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/), 'Phone number included'],
+    [has(/linkedin\.com\/in\//i), 'LinkedIn profile link', 'Add your LinkedIn URL; recruiters check it.'],
+    [has(/(skills|technical skills|core competencies)/i), 'A clear Skills section'],
+    [numbers >= 3, `Results with numbers (${numbers} found)`, 'Add numbers to your bullets: %, ₹, users, time saved.'],
+    [verbs >= 5, `Action verbs (${verbs} found)`, 'Start bullets with verbs like led, built, increased, launched.'],
+    [words >= 250 && words <= 900, `Length: ${words} words`, words < 250 ? 'Too short: add projects, achievements and skills.' : 'Long: keep it to 1 page (freshers) or 2 pages.'],
+    [skills.length >= 6, `${skills.length} job skills detected`, 'Name your tools and skills explicitly (e.g. Excel, SQL, Power BI).']
+  ];
+  const score = Math.round(100 * checks.filter(c => c[0]).length / checks.length);
+  R = { label, skills, soft, years, workM, internM, edu, titles, cities, checks, score, raw };
+  // auto-fill prefs
+  if (!P.cities.length || P._auto) { P.cities = cities.slice(0, 2); if (!P.cities.length) P.cities = ['Anywhere in India']; P._auto = true; }
+  // a new resume resets the level and job type guesses
+  P.levelTouched = false; P.typeTouched = false;
+  P.level = levelFor(years);
+  P.type = years < 1 ? 'both' : 'full';
+  savePrefs();
+  renderProfile(); renderPrefs(); renderRoles();
+}
+const levelFor = y => y < 1 ? 'fresher' : y < 3 ? 'junior' : y < 6 ? 'mid' : y < 10 ? 'senior' : 'lead';
+
+/* ===================== Profile UI ===================== */
+function renderProfile() {
+  $('srcName').textContent = '· ' + R.label;
+  $('skillChips').innerHTML = R.skills.map(s => `<span class="chip">${esc(s)}<button data-rm="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join('') +
+    `<span class="add-skill"><input id="addSkillIn" list="skillList" placeholder="+ add a skill" aria-label="Add a skill"><datalist id="skillList">${SKILLS.map(s => `<option value="${esc(s[0])}">`).join('')}</datalist></span>`;
+  if (!R.skills.length) $('skillChips').insertAdjacentHTML('afterbegin', '<span class="hint" style="margin:0 8px 0 0">No job skills recognised yet. Add yours:</span>');
+  $('expYears').value = R.years;
+  $('expNote').textContent = (R.internM ? `plus ${R.internM} month${R.internM > 1 ? 's' : ''} of internships` : '') || 'from the dates in your resume';
+  $('eduTxt').textContent = R.edu.slice(0, 3).join(', ') || 'Not found';
+  $('titlesTxt').textContent = R.titles.slice(0, 3).join(', ') || 'None detected';
+  $('softTxt').textContent = R.soft.join(', ') || '–';
+  const col = R.score >= 75 ? 'var(--ok)' : R.score >= 50 ? 'var(--warn)' : 'var(--bad)';
+  $('health').innerHTML = `<h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0">Resume health</h3>
+    <div class="sc"><b style="color:${col}">${R.score}</b><span class="hint" style="margin:0">/ 100</span></div>
+    <ul>${R.checks.map(([ok, label, tip]) => `<li><span>${ok ? '✅' : '⚠️'}</span><span>${esc(label)}${!ok && tip ? `<br><small class="hint">${esc(tip)}</small>` : ''}</span></li>`).join('')}</ul>`;
+}
+$('skillChips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; R.skills = R.skills.filter(s => s !== b.dataset.rm); renderProfile(); renderRoles(); });
+$('skillChips').addEventListener('keydown', e => {
+  if (e.target.id !== 'addSkillIn' || e.key !== 'Enter') return;
+  e.preventDefault(); addSkill(e.target.value);
+});
+$('skillChips').addEventListener('change', e => { if (e.target.id === 'addSkillIn' && SKILLS.some(s => s[0] === e.target.value)) addSkill(e.target.value); });
+function addSkill(v) {
+  v = v.trim(); if (!v) return;
+  const known = SKILLS.find(s => s[0].toLowerCase() === v.toLowerCase());
+  const name = known ? known[0] : v;
+  if (!R.skills.includes(name)) R.skills.push(name);
+  renderProfile(); renderRoles(); setTimeout(() => $('addSkillIn').focus(), 0);
+}
+$('expYears').addEventListener('input', e => { R.years = Math.max(0, +e.target.value || 0); if (!P.levelTouched) { P.level = levelFor(R.years); renderPrefs(); } renderRoles(); });
+
+/* ===================== Preferences UI ===================== */
+function renderPrefs() {
+  const all = [...CITIES.map(c => c.n), ...P.cities.filter(c => !CITIES.some(x => x.n === c) && c !== 'Remote' && c !== 'Anywhere in India'), 'Remote', 'Anywhere in India'];
+  $('cityOpts').innerHTML = all.map(c => `<button class="opt ${P.cities.includes(c) ? 'on' : ''}" data-city="${esc(c)}">${c === 'Remote' ? '🏠 ' : c === 'Anywhere in India' ? '🇮🇳 ' : ''}${esc(c)}</button>`).join('');
+  document.querySelectorAll('.opts[data-pref]').forEach(box => {
+    const k = box.dataset.pref;
+    box.innerHTML = PREF_OPTS[k].map(([v, l]) => `<button class="opt ${P[k] === v ? 'on' : ''}" data-v="${v}">${esc(l)}</button>`).join('');
+  });
+}
+$('cityOpts').addEventListener('click', e => {
+  const b = e.target.closest('[data-city]'); if (!b) return;
+  const c = b.dataset.city; P._auto = false;
+  P.cities = P.cities.includes(c) ? P.cities.filter(x => x !== c) : [...P.cities, c];
+  if (!P.cities.length) P.cities = ['Anywhere in India'];
+  savePrefs(); renderPrefs(); renderRoles();
+});
+$('addCity').onclick = () => { const v = $('otherCity').value.trim(); if (!v) return; const c = v.replace(/\b\w/g, m => m.toUpperCase()); P._auto = false; if (!P.cities.includes(c)) P.cities.push(c); $('otherCity').value = ''; savePrefs(); renderPrefs(); renderRoles(); };
+$('otherCity').addEventListener('keydown', e => { if (e.key === 'Enter') $('addCity').click(); });
+$('stepPrefs').addEventListener('click', e => {
+  const b = e.target.closest('.opts[data-pref] .opt'); if (!b) return;
+  const k = b.closest('.opts').dataset.pref; P[k] = b.dataset.v;
+  if (k === 'level') P.levelTouched = true; if (k === 'type') P.typeTouched = true;
+  savePrefs(); renderPrefs(); renderRoles();
+});
+
+/* ===================== Matching ===================== */
+function scoreRoles() {
+  const have = new Set(R.skills);
+  const eduStr = R.edu.join(' ');
+  return ROLES.map(r => {
+    const ws = Object.entries(r.k).sort((a, b) => b[1] - a[1]);
+    const total = ws.reduce((t, [, w]) => t + w, 0);
+    const cap = Math.min(total, ws.slice(0, 6).reduce((t, [, w]) => t + w, 0));
+    const got = ws.filter(([s]) => have.has(s));
+    let pct = 100 * got.reduce((t, [, w]) => t + w, 0) / cap;
+    if (R.titles.includes(r.name)) pct += 15;
+    if (r.deg && r.deg.test(eduStr)) pct += 5;
+    if (!got.some(([, w]) => w >= 3)) pct *= 0.6; // needs at least one core skill
+    pct = Math.max(0, Math.min(98, Math.round(pct)));
+    const gaps = ws.filter(([s, w]) => !have.has(s) && w >= 2).map(([s]) => s).slice(0, 4);
+    return { r, pct, got: got.map(([s]) => s), gaps };
+  }).sort((a, b) => b.pct - a.pct);
+}
+function titlesFor(r) {
+  const lv = P.level;
+  let list = lv === 'fresher' ? r.t[0] : lv === 'junior' ? r.t[0].filter(t => !/intern|trainee/i.test(t)).concat(r.t[1].slice(0, 1)) : lv === 'mid' ? r.t[1] : lv === 'senior' ? [...r.t[1].slice(-1), ...r.t[2]] : r.t[2];
+  if (P.type === 'intern') list = [r.t[0].find(t => /intern/i.test(t)) || r.name + ' Intern', ...list.filter(t => !/intern/i.test(t))];
+  if (P.type === 'full') list = list.filter(t => !/intern/i.test(t));
+  return [...new Set(list.length ? list : [r.name])];
+}
+const slug = s => s.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cityObj = n => CITIES.find(c => c.n === n) || (n === 'Remote' ? REMOTE : n === 'Anywhere in India' ? ANY : { n, li: n + ', India', nk: slug(n), is: slug(n), wf: '' });
+function links(role, title, cityName) {
+  const c = cityObj(cityName), remote = cityName === 'Remote' || P.mode === 'remote', q = encodeURIComponent(title), age = +P.age;
+  const exp = Math.floor(R.years);
+  const li = new URLSearchParams({ keywords: title, location: c.li });
+  li.set('f_TPR', 'r' + age * 86400);
+  const fE = { fresher: '1,2', junior: '2,3', mid: '3,4', senior: '4', lead: '4,5' }[P.level];
+  li.set('f_E', P.type === 'intern' ? '1' : fE);
+  if (P.type === 'full') li.set('f_JT', 'F'); if (P.type === 'intern') li.set('f_JT', 'I');
+  const wt = { office: '1', remote: '2', hybrid: '3' }[remote ? 'remote' : P.mode]; if (wt) li.set('f_WT', wt);
+  const nkPath = `https://www.naukri.com/${slug(title)}-jobs${c.nk && !remote ? '-in-' + c.nk : ''}`;
+  const nk = new URLSearchParams({ k: title }); if (c.nk && !remote) nk.set('l', c.nk.replace(/-/g, ' ')); nk.set('experience', String(exp)); nk.set('jobAge', String(age)); if (remote) nk.set('wfhType', '2');
+  const ind = new URLSearchParams({ q: title, l: remote ? 'Remote' : (c.n === 'Anywhere in India' ? '' : c.n === 'Delhi NCR' ? 'Delhi' : c.n), fromage: String(age === 30 ? 14 : age) });
+  if (P.type === 'intern') ind.set('jt', 'internship'); if (P.type === 'full') ind.set('jt', 'fulltime');
+  const out = [
+    { n: 'LinkedIn', c: '#0A66C2', u: 'https://www.linkedin.com/jobs/search/?' + li },
+    { n: 'Naukri', c: '#4A90E2', u: nkPath + '?' + nk }
+  ];
+  if (P.type !== 'full' || P.level === 'fresher') {
+    const kw = role.is || slug(title);
+    const isPath = remote ? `work-from-home-${kw}-internships` : `${kw}-internship${c.is ? '-in-' + c.is : ''}`;
+    out.push({ n: 'Internshala', c: '#00A5EC', u: P.type === 'full' ? `https://internshala.com/jobs/${kw}-jobs${c.is && !remote ? '-in-' + c.is : ''}/` : `https://internshala.com/internships/${isPath}/` });
+  }
+  out.push({ n: 'Indeed', c: '#2557A7', u: 'https://in.indeed.com/jobs?' + ind });
+  out.push({ n: 'Foundit', c: '#6E00FF', u: 'https://www.foundit.in/srp/results?' + new URLSearchParams({ query: title, locations: remote ? 'Remote' : (c.nk ? c.n : '') }) });
+  out.push({ n: 'Glassdoor', c: '#0CAA41', u: 'https://www.glassdoor.co.in/Job/jobs.htm?' + new URLSearchParams({ 'sc.keyword': title, locKeyword: remote ? 'Remote' : (c.n === 'Anywhere in India' ? 'India' : c.n), fromAge: String(age) }) });
+  if (role.wf) out.push({ n: 'Wellfound (startups)', c: '#111', u: remote ? `https://wellfound.com/role/r/${role.wf}` : c.wf ? `https://wellfound.com/role/l/${role.wf}/${c.wf}` : `https://wellfound.com/role/${role.wf}` });
+  out.push({ n: 'Google Jobs', c: '#EA4335', u: 'https://www.google.com/search?' + new URLSearchParams({ q: `${title} jobs ${remote ? 'remote India' : 'in ' + (c.n === 'Anywhere in India' ? 'India' : c.n)}`, ibp: 'htl;jobs' }) });
+  return out;
+}
+let showAll = false;
+function renderRoles() {
+  if (!R) return;
+  const scored = scoreRoles();
+  const min = P.stretch === 'open' ? 18 : 35;
+  let list = scored.filter(x => x.pct >= min);
+  if (!list.length) list = scored.slice(0, 3);
+  const shown = showAll ? list : list.slice(0, 5);
+  const cities = P.cities.length ? P.cities : ['Anywhere in India'];
+  $('rolesHint').innerHTML = `${list.length} role${list.length > 1 ? 's' : ''} fit your profile · ${esc(LEVELS.find(l => l[0] === P.level)[1])} · ${esc(cities.join(', '))} · ${P.type === 'intern' ? 'internships' : P.type === 'both' ? 'jobs & internships' : 'full-time jobs'}`;
+  $('roles').innerHTML = shown.map((x, i) => {
+    const titles = titlesFor(x.r);
+    const col = x.pct >= 70 ? 'var(--ok)' : x.pct >= 45 ? 'var(--warn)' : '#8A93A3';
+    const label = x.pct >= 70 ? 'Strong fit' : x.pct >= 45 ? 'Good fit' : 'Stretch';
+    return `<div class="role ${i === 0 ? 'top' : ''}" data-i="${scored.indexOf(x)}">
+      <div class="role-head"><h3>${esc(x.r.name)}<span class="tag">${label}</span></h3><div class="match"><div class="bar"><i style="width:${x.pct}%;background:${col}"></i></div><b>${x.pct}%</b></div></div>
+      <div class="why"><div><h4>Why it fits</h4><div class="chips">${x.got.length ? x.got.map(s => `<span class="chip have">✓ ${esc(s)}</span>`).join('') : '<span class="hint">Based on your experience and degree</span>'}</div></div>
+      <div><h4>Add to stand out</h4><div class="chips">${x.gaps.length ? x.gaps.map(s => `<span class="chip gap">+ ${esc(s)}</span>`).join('') : '<span class="hint">You have the core skills. Show results with numbers.</span>'}</div></div></div>
+      <div class="search-bar"><label>Search for <select data-k="title" aria-label="Job title to search">${titles.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+        <label>in <select data-k="city" aria-label="Location">${cities.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></div>
+      <div class="sites" data-sites></div></div>`;
+  }).join('') + (list.length > 5 ? `<div class="more-roles"><button class="jf-btn sec small" id="moreRoles">${showAll ? 'Show fewer roles' : `Show ${list.length - 5} more role${list.length - 5 > 1 ? 's' : ''}`}</button></div>` : '');
+  document.querySelectorAll('#roles .role').forEach(card => fillSites(card, scored));
+  const m = $('moreRoles'); if (m) m.onclick = () => { showAll = !showAll; renderRoles(); };
+}
+function fillSites(card, scored) {
+  const x = scored[+card.dataset.i];
+  const title = card.querySelector('[data-k=title]').value, city = card.querySelector('[data-k=city]').value;
+  card.querySelector('[data-sites]').innerHTML = links(x.r, title, city).map(l => `<a class="site" href="${esc(l.u)}" target="_blank" rel="noopener"><i style="background:${l.c}"></i>${esc(l.n)} ↗</a>`).join('');
+}
+$('roles').addEventListener('change', e => { const card = e.target.closest('.role'); if (card) fillSites(card, scoreRoles()); });
+
+/* ===================== JD check ===================== */
+$('jdBtn').onclick = () => {
+  const jd = $('jdText').value.trim(), out = $('jdOut');
+  if (!R) { out.className = 'jd-out show'; out.innerHTML = '<div class="empty">Upload your resume first (step 1).</div>'; return; }
+  if (jd.split(/\s+/).length < 30) { out.className = 'jd-out show'; out.innerHTML = '<div class="empty">Paste the full job description (at least a few lines).</div>'; return; }
+  const low = ' ' + jd.toLowerCase().replace(/\s+/g, ' ') + ' ';
+  const need = SKILLS.filter(([, re]) => new RegExp('(?:^|[^a-z0-9])(?:' + re + ')(?![a-z0-9])', 'i').test(low)).map(s => s[0]);
+  const have = new Set(R.skills);
+  const matched = need.filter(s => have.has(s)), missing = need.filter(s => !have.has(s));
+  const expM = low.match(/(\d{1,2})\s*(?:\+|-|–|to)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)/);
+  const minExp = expM ? +expM[1] : null, maxExp = expM && expM[2] ? +expM[2] : null;
+  let expNote = '', expOk = true;
+  if (minExp != null) {
+    if (R.years + 0.5 < minExp) { expOk = R.years + 1.5 >= minExp; expNote = `Asks for ${minExp}${maxExp ? '–' + maxExp : '+'} years; you have about ${R.years}.`; }
+    else if (maxExp && R.years > maxExp + 2) expNote = `Asks for ${minExp}–${maxExp} years; you may be over-qualified (${R.years} years).`;
+    else expNote = `Asks for ${minExp}${maxExp ? '–' + maxExp : '+'} years; you have about ${R.years}. ✓`;
+  }
+  let pct = need.length ? Math.round(100 * matched.length / need.length) : 50;
+  if (!expOk) pct = Math.round(pct * 0.75);
+  const v = pct >= 70 ? ['Strong match. Apply now', '#E8F4EC', 'var(--ok)'] : pct >= 45 ? ['Good match. Tailor your resume first', '#FFF4D6', 'var(--warn)'] : ['Stretch. Build the missing skills or apply with a strong cover note', '#FBE9E5', 'var(--bad)'];
+  const tips = [];
+  if (missing.length) tips.push(`If you have experience with <b>${missing.slice(0, 4).map(esc).join(', ')}</b>, add it to your resume using the same words as the job post.`);
+  if (matched.length) tips.push(`Move <b>${matched.slice(0, 3).map(esc).join(', ')}</b> to the top of your skills section and mention them in your summary.`);
+  tips.push('Add one bullet with a number that shows impact for this kind of role.');
+  if (!expOk) tips.push('Highlight internships and projects to make up for fewer years of experience.');
+  out.className = 'jd-out show';
+  out.innerHTML = `<div class="verdict" style="background:${v[1]}"><b class="big" style="color:${v[2]}">${pct}%</b><div><b>${v[0]}</b><div class="hint" style="margin:2px 0 0">${need.length} skills found in the job post · ${matched.length} on your resume${expNote ? ' · ' + esc(expNote) : ''}</div></div></div>
+    <div class="why" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"><div><h4 style="font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px">You have</h4><div class="chips">${matched.map(s => `<span class="chip have">✓ ${esc(s)}</span>`).join('') || '<span class="hint">None of the listed skills yet</span>'}</div></div>
+    <div><h4 style="font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px">Missing from your resume</h4><div class="chips">${missing.map(s => `<span class="chip gap">+ ${esc(s)}</span>`).join('') || '<span class="hint">Nothing. Great match!</span>'}</div></div></div>
+    <ul class="tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+};
+
+/* ===================== Sample ===================== */
+const SAMPLE = `SAMPLE CANDIDATE
+Gurugram, Haryana | sample.candidate@email.com | +91 98765 43210 | linkedin.com/in/sample-candidate
+
+SUMMARY
+MBA (Marketing & Analytics) candidate with 2 years of B2B sales experience and a marketing analytics internship. Comfortable with Excel, SQL and Power BI dashboards.
+
+EDUCATION
+MBA, Marketing & Analytics — Business School, New Delhi | 2024 – 2026 | CGPA 3.4/4
+B.Com (Hons) — University of Delhi | 2019 – 2022 | 78%
+
+WORK EXPERIENCE
+Sales Executive — Office supplies distributor, Noida | Aug 2022 – Jul 2024
+• Managed 40+ B2B client accounts and grew repeat orders by 18% in one year
+• Generated leads through cold calling and LinkedIn outreach; tracked pipeline in Salesforce CRM
+• Built a weekly sales dashboard in Excel that cut reporting time by 3 hours a week
+
+INTERNSHIPS
+Marketing Analytics Intern — Consumer goods company, Gurugram | May 2025 – Jul 2025
+• Analysed campaign data for 12 products using SQL and Power BI; recommended a budget shift that improved conversion rate by 9%
+• Ran consumer research with 150 survey responses and presented insights to the brand team
+• Supported Google Analytics tracking for a product launch website
+
+PROJECTS
+• Customer churn dashboard in Power BI for a telecom case study
+• Digital marketing plan for a D2C skincare brand: SEO, social media and email marketing
+
+SKILLS
+Excel (pivot tables, VLOOKUP), SQL, Power BI, Python (basic), Google Analytics, market research, digital marketing, CRM (Salesforce), PowerPoint presentations
+
+POSITIONS OF RESPONSIBILITY
+President, Marketing Club — organised a national case competition with 60 teams; led a team of 8`;
+$('sampleBtn').onclick = () => { P._auto = true; P.levelTouched = false; P.typeTouched = false; analyse(SAMPLE, 'Sample resume (MBA student)'); setStatus('Sample loaded. Upload your own resume to replace it.', 'ok'); $('stepProfile').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+renderPrefs();
+P._auto = true; analyse(SAMPLE, 'Sample resume (MBA student)');
+setStatus('Showing a sample resume. Upload yours to get your own matches.');
+})();
+</script>
+{% endraw %}
