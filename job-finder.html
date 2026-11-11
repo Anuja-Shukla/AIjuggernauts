@@ -89,9 +89,15 @@ description: "Free AI job finder for students and professionals in India: upload
   .chip.gap { background: #FFF4D6; color: #6a4300; border-color: #F3D891; padding-right: 11px; }
   .search-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; }
   .search-bar select { font: inherit; font-size: 0.85rem; border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; background: #fff; color: var(--text); max-width: 100%; }
-  .sites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .site { font-size: 0.82rem; font-weight: 700; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; background: #fff; display: inline-flex; align-items: center; gap: 6px; }
-  .site:hover { border-color: var(--accent); background: #FFF8E8; }
+  .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 12px; }
+  .site { text-decoration: none; color: var(--text); border: 1px solid var(--border); border-top: 4px solid var(--sc, #999); border-radius: 11px; padding: 11px 13px 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: border-color .2s, box-shadow .2s, transform .15s; }
+  .site .sn { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 800; font-size: 0.95rem; }
+  .site .sn span { font-size: 0.78rem; font-weight: 700; color: var(--accent-strong); white-space: nowrap; }
+  .site .best { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+  .site .flt { display: flex; flex-wrap: wrap; gap: 4px; }
+  .site .flt em { font-style: normal; font-size: 0.72rem; font-weight: 600; background: var(--soft); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+  .site .nt { font-size: 0.74rem; color: #8a6a1f; }
+  .site:hover { border-color: var(--accent); box-shadow: 0 8px 20px rgba(20,33,61,.08); transform: translateY(-1px); }
   .site i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   .more-roles { text-align: center; }
 
@@ -173,7 +179,7 @@ description: "Free AI job finder for students and professionals in India: upload
   <h2><span class="num">4</span>Your best-fit roles</h2>
   <p class="hint" id="rolesHint"></p>
   <div id="roles"></div>
-  <div class="note-box">Each button opens a fresh search on that job site with your role, city and filters already filled in. Results come straight from the site. Some sites ask you to log in, and a few filters may be applied differently on each site.</div>
+  <div class="note-box">Each card shows what the site is best for and exactly which filters are already set (the tags). Clicking opens a fresh search on that job site with your role, city and filters already filled in. Results come straight from the site. Some sites ask you to log in, and a few filters may be applied differently on each site.</div>
 </div>
 
 <!-- JD CHECK -->
@@ -531,6 +537,7 @@ function titlesFor(r) {
   if (P.type === 'full') list = list.filter(t => !/intern/i.test(t));
   return [...new Set(list.length ? list : [r.name])];
 }
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const slug = s => s.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const cityObj = n => CITIES.find(c => c.n === n) || (n === 'Remote' ? REMOTE : n === 'Anywhere in India' ? ANY : { n, li: n + ', India', nk: slug(n), is: slug(n), wf: '' });
 function links(role, title, cityName) {
@@ -546,20 +553,41 @@ function links(role, title, cityName) {
   const nk = new URLSearchParams({ k: title }); if (c.nk && !remote) nk.set('l', c.nk.replace(/-/g, ' ')); nk.set('experience', String(exp)); nk.set('jobAge', String(age)); if (remote) nk.set('wfhType', '2');
   const ind = new URLSearchParams({ q: title, l: remote ? 'Remote' : (c.n === 'Anywhere in India' ? '' : c.n === 'Delhi NCR' ? 'Delhi' : c.n), fromage: String(age === 30 ? 14 : age) });
   if (P.type === 'intern') ind.set('jt', 'internship'); if (P.type === 'full') ind.set('jt', 'fulltime');
+  const where = remote ? 'Remote' : c.n;
+  const lvl = { fresher: 'Internship & entry level', junior: 'Entry & associate level', mid: 'Associate & mid-senior', senior: 'Mid-senior level', lead: 'Mid-senior & director' }[P.level];
+  const ageTxt = age === 1 ? 'Last 24 hours' : age === 7 ? 'Last 7 days' : 'Last 30 days';
+  const typeTxt = P.type === 'intern' ? 'Internships' : P.type === 'full' ? 'Full-time' : '';
+  const modeTxt = remote ? 'Remote' : { office: 'On-site', hybrid: 'Hybrid' }[P.mode] || '';
   const out = [
-    { n: 'LinkedIn', c: '#0A66C2', u: 'https://www.linkedin.com/jobs/search/?' + li },
-    { n: 'Naukri', c: '#4A90E2', u: nkPath + '?' + nk }
+    { n: 'LinkedIn', c: '#0A66C2', u: 'https://www.linkedin.com/jobs/search/?' + li,
+      best: 'The largest pool of company jobs. Check who posted the job and find alumni there for a referral.',
+      f: [where, P.type === 'intern' ? 'Internship level' : lvl, typeTxt, modeTxt, ageTxt], note: 'Sign in to see all results and use Easy Apply.' },
+    { n: 'Naukri', c: '#4A90E2', u: nkPath + '?' + nk,
+      best: "India's biggest job board. Strong for MNCs, IT services, banking, sales and operations roles.",
+      f: [where, exp + ' yr' + (exp === 1 ? '' : 's') + ' experience', remote ? 'Work from home' : '', ageTxt], note: 'Keep your Naukri profile updated; recruiters search it daily.' }
   ];
   if (P.type !== 'full' || P.level === 'fresher') {
     const kw = role.is || slug(title);
     const isPath = remote ? `work-from-home-${kw}-internships` : `${kw}-internship${c.is ? '-in-' + c.is : ''}`;
-    out.push({ n: 'Internshala', c: '#00A5EC', u: P.type === 'full' ? `https://internshala.com/jobs/${kw}-jobs${c.is && !remote ? '-in-' + c.is : ''}/` : `https://internshala.com/internships/${isPath}/` });
+    out.push({ n: 'Internshala', c: '#00A5EC', u: P.type === 'full' ? `https://internshala.com/jobs/${kw}-jobs${c.is && !remote ? '-in-' + c.is : ''}/` : `https://internshala.com/internships/${isPath}/`,
+      best: 'Internships and fresher jobs, usually with the stipend or salary shown upfront.',
+      f: [c.is || remote ? where : 'All India', P.type === 'full' ? 'Fresher jobs' : 'Internships', cap(kw.replace(/-/g, ' ')) + ' category'], cat: true, note: 'Searches by category, so you may also see related roles.' });
   }
-  out.push({ n: 'Indeed', c: '#2557A7', u: 'https://in.indeed.com/jobs?' + ind });
-  out.push({ n: 'Foundit', c: '#6E00FF', u: 'https://www.foundit.in/srp/results?' + new URLSearchParams({ query: title, locations: remote ? 'Remote' : (c.nk ? c.n : '') }) });
-  out.push({ n: 'Glassdoor', c: '#0CAA41', u: 'https://www.glassdoor.co.in/Job/jobs.htm?' + new URLSearchParams({ 'sc.keyword': title, locKeyword: remote ? 'Remote' : (c.n === 'Anywhere in India' ? 'India' : c.n), fromAge: String(age) }) });
-  if (role.wf) out.push({ n: 'Wellfound (startups)', c: '#111', u: remote ? `https://wellfound.com/role/r/${role.wf}` : c.wf ? `https://wellfound.com/role/l/${role.wf}/${c.wf}` : `https://wellfound.com/role/${role.wf}` });
-  out.push({ n: 'Google Jobs', c: '#EA4335', u: 'https://www.google.com/search?' + new URLSearchParams({ q: `${title} jobs ${remote ? 'remote India' : 'in ' + (c.n === 'Anywhere in India' ? 'India' : c.n)}`, ibp: 'htl;jobs' }) });
+  out.push({ n: 'Indeed', c: '#2557A7', u: 'https://in.indeed.com/jobs?' + ind,
+    best: 'Collects postings from company career pages and smaller employers you may not find elsewhere.',
+    f: [where, typeTxt, age === 30 ? 'Last 14 days' : ageTxt], note: 'Set up a free job alert on Indeed to get new matches by email.' });
+  out.push({ n: 'Foundit', c: '#6E00FF', u: 'https://www.foundit.in/srp/results?' + new URLSearchParams({ query: title, locations: remote ? 'Remote' : (c.nk ? c.n : '') }),
+    best: 'Formerly Monster India. Good for mid-size and large employers and experienced hires.',
+    f: [c.nk || remote ? where : 'All India'], note: 'Add experience and date filters on the Foundit page.' });
+  out.push({ n: 'Glassdoor', c: '#0CAA41', u: 'https://www.glassdoor.co.in/Job/jobs.htm?' + new URLSearchParams({ 'sc.keyword': title, locKeyword: remote ? 'Remote' : (c.n === 'Anywhere in India' ? 'India' : c.n), fromAge: String(age) }),
+    best: 'Jobs shown with company ratings, employee reviews and salary reports, so you can judge the employer.',
+    f: [where, ageTxt], note: 'Read reviews before you apply or interview.' });
+  if (role.wf) out.push({ n: 'Wellfound', c: '#111', u: remote ? `https://wellfound.com/role/r/${role.wf}` : c.wf ? `https://wellfound.com/role/l/${role.wf}/${c.wf}` : `https://wellfound.com/role/${role.wf}`,
+    best: 'Startup jobs, often listing salary and equity, with a one-click apply to founders.',
+    f: [remote ? 'Remote' : c.wf ? where : 'All locations', cap(role.wf.replace(/-/g, ' ')) + ' roles'], cat: true, note: 'Best for startup-friendly profiles; create a free profile to apply.' });
+  out.push({ n: 'Google Jobs', c: '#EA4335', u: 'https://www.google.com/search?' + new URLSearchParams({ q: `${title} jobs ${remote ? 'remote India' : 'in ' + (c.n === 'Anywhere in India' ? 'India' : c.n)}`, ibp: 'htl;jobs' }),
+    best: 'Searches many job sites at once, including company career pages, and removes duplicates.',
+    f: [where], note: 'Use the date and job-type filters at the top of the results.' });
   return out;
 }
 let showAll = false;
@@ -590,7 +618,11 @@ function renderRoles() {
 function fillSites(card, scored) {
   const x = scored[+card.dataset.i];
   const title = card.querySelector('[data-k=title]').value, city = card.querySelector('[data-k=city]').value;
-  card.querySelector('[data-sites]').innerHTML = links(x.r, title, city).map(l => `<a class="site" href="${esc(l.u)}" target="_blank" rel="noopener"><i style="background:${l.c}"></i>${esc(l.n)} ↗</a>`).join('');
+  card.querySelector('[data-sites]').innerHTML = links(x.r, title, city).map(l => `<a class="site" style="--sc:${l.c}" href="${esc(l.u)}" target="_blank" rel="noopener" aria-label="Search ${esc(title)} jobs on ${esc(l.n)} (opens in a new tab)">
+      <div class="sn">${esc(l.n)}<span>Open search ↗</span></div>
+      <div class="best">${esc(l.best)}</div>
+      <div class="flt">${l.cat ? '' : `<em>“${esc(title)}”</em>`}${l.f.filter(Boolean).map(f => `<em>${esc(f)}</em>`).join('')}</div>
+      ${l.note ? `<div class="nt">💡 ${esc(l.note)}</div>` : ''}</a>`).join('');
 }
 $('roles').addEventListener('change', e => { const card = e.target.closest('.role'); if (card) fillSites(card, scoreRoles()); });
 
