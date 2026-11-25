@@ -94,6 +94,7 @@
   </div>
 
   <script>
+    (function () { var n = document.querySelector('.tabs'), a = n && n.querySelector('.tab.active'); if (n && a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; })();
   (function () {
     var EMAIL = "intelliqueresearchschool@gmail.com";
     var bd = document.getElementById("cmBackdrop"), form = document.getElementById("cmForm");
